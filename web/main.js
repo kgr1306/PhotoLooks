@@ -266,7 +266,7 @@ document.addEventListener('keydown', e => { if (!e.ctrlKey) return; if (e.key ==
 // 大圖：長按看原圖、放大後拖曳、分割比較
 const stage = $('stage'); let splitOn = false, splitF = .5, hold, drag;
 function placeDivider() {
-  $('divider').hidden = !splitOn; if (!viewer.mix) return;
+  $('divider').hidden = !splitOn; $('tip').hidden = !viewer.mix; if (!viewer.mix) return;
   if (splitOn) { const x = splitF * stage.clientWidth; $('divider').style.left = x + 'px'; viewer.splitAt = x; } else if (viewer.splitAt !== Infinity) viewer.splitAt = null;
   viewer.draw();
 }
