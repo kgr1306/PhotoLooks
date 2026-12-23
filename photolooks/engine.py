@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 from photolooks import looks as look_lib
-from photolooks import params, recommend
+from photolooks import params, quick, recommend
 from photolooks.commit import changed_keys, classify, differences
 from photolooks.compile import ALGORITHM_VERSION, full_ab, multipliers
 from photolooks.copies import CopyRegistry, NeedsUser
@@ -172,6 +172,8 @@ class Engine:
                 self._add_recipe(s, base, c["look_id"], c, rank=i + 1, source=proposal.get("source", "claude"))
             s["base_fixed"] = bool(proposal["candidates"])
             s["images"].pop("base", None)
+            if s["baseline_version"] == 1 and not proposal.get("base"):  # 只把白平衡切成自訂，畫面不變（P0-12），不必重算
+                s["images"]["base"] = s["images"]["source"]
             s["state"], s["message"] = "ready", None
         self.save(s)
         write_json(self.folder(s) / "proposal.json", proposal)
@@ -187,6 +189,7 @@ class Engine:
                 s = self.prepare(i)
                 if s["state"] == "awaiting_proposal":
                     self.ingest(s, {"candidates": []})
+                    s["opened_at"] = time.time()  # 剛加入的先算
                 added.append(s["session_id"])
             except (CheckFailed, NeedsUser) as e:
                 problems.append(str(e))
@@ -282,16 +285,49 @@ class Engine:
 
         threading.Thread(target=work, daemon=True).start()
 
+    def quick_picks(self, sid):
+        """不用 AI，馬上從濾鏡庫挑幾個。底圖第一次算好時會自動做一次。"""
+        with self.cv:
+            s = self.sessions[sid]
+            if s["state"] != "ready" or "base" not in s["images"]:
+                raise CheckFailed("照片還沒準備好，請等第一張預覽出來")
+            image, version, library = self.store.image(s["images"]["base"]), s["baseline_version"], dict(self.library)
+        liked = {}
+        for row in self.store.q("select data from events where kind = 'chosen'"):
+            look = json.loads(row["data"]).get("look_id")
+            liked[look] = liked.get(look, 0) + 1
+        found = quick.pick(image, library, liked) if image else []
+        with self.cv:
+            self._same_base(s, version)
+            s["quick_for"] = version
+            want = [f"rcp-quick-{look}" for look, _ in found]
+            for r in [r for r in s["recipes"] if r["kind"] == "quick" and r["recipe_id"] not in want]:
+                s["recipes"].remove(r)
+                s["nodes"].pop(r["recipe_id"], None)
+            base, have = self.snapshot(s, "base"), {r["recipe_id"]: r for r in s["recipes"]}
+            for i, (look, reason) in enumerate(found):  # 已經挑過的保留，預覽不必重算
+                r = have.get(f"rcp-quick-{look}") or self._add_recipe(s, base, look, {}, source="quick", kind="quick")
+                r["order"], r["reason"] = i, reason
+            self.save(s)
+            self.cv.notify_all()
+        self.notify(s)
+
+    def _untouched(self, s):
+        """還沒有任何真正的推薦，也沒有套用過：這時才可以改基礎曝光。"""
+        return all(r["kind"] == "quick" for r in s["recipes"]) and edit_fingerprint(self.snapshot(s, "work")) == edit_fingerprint(self.snapshot(s, "base"))
+
     def _same_base(self, s, version):
         if s["baseline_version"] != version:
             raise CheckFailed("底圖在推薦途中更新了，請再按一次")
 
     def _recommend(self, s, source, version, base, image):
-        can_base = not s.get("base_fixed", True) and not s["recipes"]
+        can_base = not s.get("base_fixed", True) and self._untouched(s)
         proposal, usage = self.recommender(source, image, dict(self.library), base, self.verified, can_base)
         change = recommend.raise_base(base, proposal.pop("base_change", {})) if can_base else {}
         with self.cv:
             self._same_base(s, version)
+            if change and not self._untouched(s):  # AI 想的時候使用者已經套用了
+                change = {}
         if change:  # 第一次推薦順便修基礎曝光；寫入由 Engine 執行緒做
             self.call("ingest", s, {"base": change, "candidates": []})
         with self.cv:
@@ -560,8 +596,15 @@ class Engine:
         if rows:
             self.do_commit(rows[0])
             return True
+        for s in list(self.sessions.values()):
+            if s["state"] == "ready" and "base" in s["images"] and s.get("quick_for") != s["baseline_version"]:
+                try:
+                    self.quick_picks(s["session_id"])
+                except Exception as e:  # 挑不出來不影響其他功能，也不要一直重試
+                    s["quick_for"], self.last_error = s["baseline_version"], repr(e)
+                return True
         catalog = None
-        order = sorted(self.sessions.values(), key=lambda s: -(s["focus"] or {}).get("at", 0))
+        order = sorted(self.sessions.values(), key=lambda s: -max((s["focus"] or {}).get("at", 0), s.get("opened_at", 0)))
         for s in order:
             job = self.next_job(s)
             if not job:
@@ -580,16 +623,20 @@ class Engine:
     def plan_nodes(self, s):
         """依優先序列出要有的取樣點：(配方或 None, a, b)。"""
         with self.cv:
-            recipes = sorted(s["recipes"], key=lambda r: (r["rank"] or 99, r.get("source") != "claude"))
+            recipes = sorted(s["recipes"], key=lambda r: (r["rank"] or 50 + r.get("order", 49), r.get("source") != "claude"))
             f, mode = s["focus"], s["render_mode"]
         out = [(None, 0, 0)]
         sug = lambda r: multipliers(*(r["suggested"][k] for k in "xys"))[:2]  # noqa: E731
         current = next((r for r in recipes if f and r["recipe_id"] == f["recipe_id"]), recipes[0] if recipes else None)
         if current:
             out.append((current, *sug(current)))
+            coarse = [(current, 1, 1), (current, 1, 0), (current, 0, 1)]  # 有這三張，整個方盤就能大致準確
+            if f and any(f[k] != current["suggested"][k] for k in "xys"):
+                out += coarse  # 使用者已經在拖了，先顧手上這個
         out += [(r, *sug(r)) for r in recipes if r is not current]
         if current:
-            if f:
+            out += coarse
+            if f and mode != "economy":
                 a, b, _ = multipliers(f["x"], f["y"], f["s"])
                 out += [(current, i, j) for i in self.corners(a) for j in self.corners(b)]
             if mode != "economy":
@@ -597,7 +644,7 @@ class Engine:
                 grid.sort(key=lambda p: abs(p[0] - p[1]))  # 先對角線，S 滑桿最常走到
                 out += [(current, i, j) for i, j in grid]
         if mode == "full":
-            out += [(r, i, j) for r in recipes for i in STEPS for j in STEPS]
+            out += [(r, i, j) for r in recipes if r["kind"] != "quick" for i in STEPS for j in STEPS]
         return out
 
     @staticmethod
@@ -615,7 +662,7 @@ class Engine:
                 continue
             if node_key(a, b) not in s["nodes"].get(r["recipe_id"], {node_key(a, b): None}):
                 # 建議值與目前格子先做，再輪到精確預覽
-                if s["exact"] and i > len(s["recipes"]) + 4:
+                if s["exact"] and i > len(s["recipes"]) + 10:
                     break
                 return ("node", r, a, b)
         if s["exact"]:

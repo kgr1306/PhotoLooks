@@ -51,7 +51,7 @@ h1 { font-size:18px; margin:0 0 4px; } #panel p { margin:0; } #reason { color:#c
 .axis.y { writing-mode:vertical-rl; text-align:center; } .axis.y b { writing-mode:horizontal-tb; min-width:0; }
 .axis.x { grid-column:2; text-align:center; }
 #pad { position:relative; aspect-ratio:1; border-radius:14px; cursor:crosshair; touch-action:none; border:1px solid #4a4a4a;
-  background:radial-gradient(circle,#ffffff3d 1.4px,transparent 1.7px) 0 0/9.09% 9.09%, linear-gradient(45deg,#6a6a6a,var(--hue,#3a5a5e)); }
+  background:radial-gradient(circle,#ffffff3d 1.4px,transparent 1.7px) 0 0/9.09% 9.09%, linear-gradient(90deg,#696969,var(--hue,#696969)); }
 #dot,#sug { position:absolute; width:20px; height:20px; margin:0 0 -10px -10px; border-radius:50%; pointer-events:none; }
 #dot { background:#fff; box-shadow:0 1px 5px #000a; } #sug { border:2px solid #ffffffb0; }
 .strength { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
@@ -94,3 +94,6 @@ dialog p { margin:0 0 16px; white-space:pre-line; } dialog div { display:flex; j
 .card .out { position:absolute; left:6px; top:6px; padding:0 8px; height:24px; font-size:12px; background:#000a; border:0; opacity:0; } .card:hover .out,.card .out:focus-visible { opacity:1; }
 .refbox { flex:0 0 auto; display:flex; gap:12px; align-items:center; padding-right:12px; } .refbox img { height:120px; max-width:240px; object-fit:contain; background:#000; border-radius:8px; } .refbox p { margin:0 0 8px; max-width:230px; color:var(--dim); font-size:13px; }
 .tip { position:absolute; right:14px; bottom:14px; font-size:13px; color:#ddd; background:#000b; padding:3px 10px; border-radius:20px; pointer-events:none; }
+header button,.mode { white-space:nowrap; flex:none; } #light { min-width:0; }
+.group-name { flex:0 0 96px; align-self:center; display:grid; gap:4px; justify-items:start; font-size:12px; color:var(--dim); } .group-name b { font-size:14px; color:var(--text); } .group-name button { padding:2px 8px; font-size:12px; color:var(--text); }
+.card { max-width:176px; } .card .name { min-width:0; } .card .name em { flex:none; } .card .label { overflow:hidden; text-overflow:ellipsis; } @media (min-width:2000px) { .card { max-width:220px; } } @media (max-height:820px) { .card { max-width:140px; } }

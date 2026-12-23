@@ -148,14 +148,24 @@ def test_render_plan_and_modes(rig):
     assert rig.lr.exports == 0  # 全部來自快取
 
 
-def test_economy_only_fills_current_cell(rig):
+def test_economy_renders_three_key_images_only(rig):
     s = rig.ready()
     rig.e.set_mode(s["session_id"], "economy")
     rig.run()
-    assert len(s["nodes"]["rcp-claude-river-morning"]) == 1
+    keys = {"1.0000,1.0000", "1.0000,0.0000", "0.0000,1.0000"}
+    nodes = s["nodes"]["rcp-claude-river-morning"]
+    assert keys <= nodes.keys() and len(nodes) == 4  # 另一張是建議值
     rig.e.focus(s["session_id"], "rcp-claude-river-morning", 70, 70, 100)
     rig.run()
-    assert len(s["nodes"]["rcp-claude-river-morning"]) == 5
+    assert len(nodes) == 4
+
+
+def test_dragging_gets_key_images_before_other_cards(rig):
+    s = rig.ready()
+    rig.e.focus(s["session_id"], "rcp-claude-soft-film", 60, 20, 100)
+    order = [(r and r["recipe_id"], a, b) for r, a, b in rig.e.plan_nodes(s)]
+    mine = "rcp-claude-soft-film"
+    assert [o[0] for o in order[1:5]] == [mine] * 4 and {o[1:] for o in order[2:5]} == {(1, 1), (1, 0), (0, 1)}
 
 
 def test_exact_keeps_only_latest(rig):

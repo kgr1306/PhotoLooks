@@ -72,6 +72,11 @@ def test_asks_again_once_with_errors(tmp_path):
         recommend.recommend(*args, ask=lambda *a: (answer(look_id="made-up"), {}))
 
 
+def real(s):
+    """秒推薦以外的配方。"""
+    return [r for r in s["recipes"] if r["kind"] != "quick"]
+
+
 def wait(s):
     for _ in range(200):
         if s["recommend"]["state"] != "running":
@@ -88,12 +93,12 @@ def test_sources_live_side_by_side(rig):  # noqa: F811
     rig.e.recommend(s["session_id"], "codex")
     wait(s)
     rig.run()
-    ids = {r["recipe_id"] for r in s["recipes"]}
+    ids = {r["recipe_id"] for r in real(s)}
     assert ids == {"rcp-claude-river-morning", "rcp-claude-soft-film", f"rcp-codex-{new}"}
     assert len(s["nodes"][f"rcp-codex-{new}"]) == 1 and len(rig.lr.photos) == 3
     rig.e.recommend(s["session_id"], "claude")
     wait(s)
-    assert {r["recipe_id"] for r in s["recipes"]} == {f"rcp-codex-{new}", f"rcp-claude-{new}"}
+    assert {r["recipe_id"] for r in real(s)} == {f"rcp-codex-{new}", f"rcp-claude-{new}"}
 
 
 def test_failure_keeps_old_recommendation(rig):  # noqa: F811
@@ -106,7 +111,7 @@ def test_failure_keeps_old_recommendation(rig):  # noqa: F811
     rig.e.recommender = boom
     rig.e.recommend(s["session_id"], "claude")
     wait(s)
-    assert s["recommend"]["state"] == "failed" and len(s["recipes"]) == 2
+    assert s["recommend"]["state"] == "failed" and len(real(s)) == 2
     s["recommend"] = {"state": "running"}
     with pytest.raises(CheckFailed):
         rig.e.recommend(s["session_id"], "claude")
@@ -131,7 +136,7 @@ def test_first_recommendation_fixes_base_once(rig):  # noqa: F811
     got = rig.e.add_selected()
     s = rig.e.sessions[got["added"][0]]
     rig.run()
-    assert s["state"] == "ready" and not s["recipes"] and rig.e.add_selected()["added"] == got["added"] and len(rig.lr.photos) == 3
+    assert s["state"] == "ready" and s["recipes"] and not real(s) and rig.e.add_selected()["added"] == got["added"] and len(rig.lr.photos) == 3
     flags = []
 
     def ai(source, image, library, base, verified, can_base):
@@ -204,7 +209,7 @@ def test_reference_keeps_the_closer_version(rig, second, kept):  # noqa: F811
     assert s["recommend"]["state"] == "done", s["recommend"]
     made = [r for r in s["recipes"] if r["kind"] == "reference"]
     assert [r["name"] for r in made] == [kept] and s["recommend"]["recipe_id"] == made[0]["recipe_id"]
-    assert len(calls) == 2 and len(s["recipes"]) == 3  # 原本的 AI 推薦還在
+    assert len(calls) == 2 and len(real(s)) == 3  # 原本的 AI 推薦還在
 
 
 def test_reference_second_round_failure_keeps_first(rig):  # noqa: F811

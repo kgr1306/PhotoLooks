@@ -4,11 +4,15 @@ in vec2 p; uniform vec4 rect; out vec2 uv;
 void main(){ uv = vec2(p.x, p.y); gl_Position = vec4(rect.xy + p * rect.zw, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform sampler2D t0, t1, t2, t3, te, tc; uniform vec4 w; uniform float e; uniform float split; in vec2 uv; out vec4 o;
+uniform sampler2D t0, t1, t2, t3, te, tc; uniform vec4 w; uniform float e; uniform float split; uniform vec3 sep; in vec2 uv; out vec4 o;
 void main(){
   vec2 q = vec2(uv.x, 1. - uv.y);
   vec3 c = texture(t0,q).rgb*w.x + texture(t1,q).rgb*w.y + texture(t2,q).rgb*w.z + texture(t3,q).rgb*w.w;
-  c = mix(c, texture(te,q).rgb, e);
+  if (sep.z > .5) { // 只有原圖和一張成品：顏色照 x 混合、亮度照 y 混合
+    const vec3 Y = vec3(.2126, .7152, .0722); vec3 p = texture(t0,q).rgb, g = texture(t1,q).rgb; float yp = dot(p, Y), yg = dot(g, Y);
+    c = mix(p - yp, g - yg, sep.x) + mix(yp, yg, sep.y);
+  }
+  c = mix(clamp(c, 0., 1.), texture(te,q).rgb, e);
   if (gl_FragCoord.x < split) c = texture(tc,q).rgb;
   o = vec4(c, 1.);
 }`;
@@ -30,7 +34,7 @@ export class Viewer {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0,1,0,0,1,1,1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p');
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    this.u = Object.fromEntries(['rect','w','e','split','t0','t1','t2','t3','te','tc'].map(n => [n, gl.getUniformLocation(prog, n)]));
+    this.u = Object.fromEntries(['rect','w','e','split','sep','t0','t1','t2','t3','te','tc'].map(n => [n, gl.getUniformLocation(prog, n)]));
     ['t0','t1','t2','t3','te','tc'].forEach((n, i) => gl.uniform1i(this.u[n], i));
     this.tex = new Map(); this.loading = new Map();
     this.mix = null; this.exact = null; this.fade = 0; this.compare = null; this.splitAt = null; this.zoom = false; this.pan = [0, 0];
@@ -60,7 +64,8 @@ export class Viewer {
       if (!busy.has(k)) { this.gl.deleteTexture(this.tex.get(k).t); this.tex.delete(k); }
     }
   }
-  show(mix, exact) {
+  show(mix, exact, sep = null) {
+    this.sep = sep;
     if (exact !== this.exact) {
       const from = this.exact ? 1 : 0;
       this.goal = exact ? 1 : 0;
@@ -96,13 +101,12 @@ export class Viewer {
     bind(5, this.compare && this.tex.has(this.compare) ? this.compare : mix[0][0]);
     const r = this.rect();
     gl.uniform4f(this.u.rect, r.x / r.W * 2 - 1, 1 - (r.y + r.h) / r.H * 2, r.w / r.W * 2, r.h / r.H * 2);
-    gl.uniform4fv(this.u.w, w); gl.uniform1f(this.u.e, this.exact && this.tex.has(this.exact) ? this.fade : 0);
+    gl.uniform4fv(this.u.w, w); gl.uniform3f(this.u.sep, ...(this.sep ? [...this.sep, 1] : [0, 0, 0])); gl.uniform1f(this.u.e, this.exact && this.tex.has(this.exact) ? this.fade : 0);
     gl.uniform1f(this.u.split, this.splitAt === null || !this.compare ? -1 : (this.splitAt === Infinity ? 1e9 : this.splitAt * dpr));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }
 
-const STEPS = [0, .5, 1, 1.5];
 export const nodeKey = (a, b) => a.toFixed(4) + ',' + b.toFixed(4);
 
 // 決定畫面由哪些取樣圖組成。回傳 {mix:[[圖,權重]], exact, label}
@@ -112,14 +116,19 @@ export function plan(session, recipe, x, y, s) {
   if (!recipe || (a === 0 && b === 0)) return { mix: [[base, 1]], exact: null, label: 'Base · Lightroom 渲染 · 1600px' };
   const nodes = session.nodes[recipe.recipe_id] || {};
   const get = (i, j) => (i === 0 && j === 0) ? base : (nodes[nodeKey(i, j)] || {}).img;
-  const real = get(a, b), cell = v => { const i = Math.min(2, STEPS.findLastIndex(k => k <= v + 1e-9)); return [STEPS[i], STEPS[i + 1], (v - STEPS[i]) / .5]; };
-  const [a0, a1, u] = cell(a), [b0, b1, v] = cell(b);
-  const mix = [[a0, b0, (1 - u) * (1 - v)], [a1, b0, u * (1 - v)], [a0, b1, (1 - u) * v], [a1, b1, u * v]].filter(c => c[2] > 1e-6).map(c => [get(c[0], c[1]), c[2]]);
-  if (mix.every(m => m[0])) return { mix, exact: real || null, label: real ? 'Lightroom 渲染 · 1600px' : '即時預覽（近似）· 1600px' };
+  const real = get(a, b);
+  // 由細到粗找四個角都算好的格子；超過 1 時最後才用 0–1 的格子往外推
+  const spans = v => [[0, .5], [.5, 1], [1, 1.5], [0, 1], [.5, 1.5], [0, 1.5]].filter(([p, q]) => p <= v + 1e-9 && v <= q + 1e-9);
+  const cells = spans(a).flatMap(p => spans(b).map(q => [p, q])).sort((m, n) => size(m) - size(n)); cells.push([[0, 1], [0, 1]]);
+  for (const c of cells) {
+    const [[a0, a1], [b0, b1]] = c, u = (a - a0) / (a1 - a0), v = (b - b0) / (b1 - b0);
+    const mix = [[a0, b0, (1 - u) * (1 - v)], [a1, b0, u * (1 - v)], [a0, b1, (1 - u) * v], [a1, b1, u * v]].filter(k => Math.abs(k[2]) > 1e-6).map(k => [get(k[0], k[1]), k[2]]);
+    if (mix.every(m => m[0])) return { mix, exact: real || null, label: real ? 'Lightroom 渲染 · 1600px' : size(c) < .3 ? '即時預覽（近似）· 1600px' : '即時預覽（近似）· 還在變準' };
+  }
   if (real) return { mix: [[real, 1]], exact: real, label: 'Lightroom 渲染 · 1600px' };
-  const g = recipe.suggested, ga = g.x * g.s / 1e4, gb = g.y * g.s / 1e4, gi = get(ga, gb);
-  if (gi && x === g.x && y === g.y && s < g.s) return { mix: [[base, 1 - s / g.s], [gi, s / g.s]], exact: null, label: '即時預覽（近似）· 補齊中' };
-  let best = [base, a * a + b * b];
-  for (const [k, n] of Object.entries(nodes)) if (n.img) { const [i, j] = k.split(',').map(Number), d = (i - a) ** 2 + (j - b) ** 2; if (d < best[1]) best = [n.img, d]; }
-  return { mix: [[best[0], 1]], exact: null, label: '預覽補齊中，先顯示最接近的一張' };
+  const near = Object.entries(nodes).filter(([, n]) => n.img).map(([k, n]) => [...k.split(',').map(Number), n.img]).filter(n => n[0] && n[1]).sort((m, n) => far(m) - far(n))[0];
+  if (near) return { mix: [[base, 0], [near[2], 0]], sep: [a / near[0], b / near[1]], exact: null, label: '即時預覽（近似）· 還在變準' };
+  return { mix: [[base, 1]], exact: null, label: '正在產生這個濾鏡的畫面…' };
 }
+const size = ([[p, q], [r, s]]) => (q - p) * (s - r);
+const far = ([i, j]) => (i - 1) ** 2 + (j - 1) ** 2;

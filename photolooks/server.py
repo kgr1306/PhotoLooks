@@ -159,6 +159,9 @@ def build(engine, token, port, on_shutdown=lambda: None):
             return JSONResponse({"ok": True})
         if action == "use-look":
             return JSONResponse({"recipe_id": engine.use_look(sid, body["look_id"])})
+        if action == "quick":
+            await run_in_threadpool(engine.quick_picks, sid)
+            return JSONResponse({"ok": True})
         if action == "recommend":
             source = body["source"]
             if source not in recommend.providers():

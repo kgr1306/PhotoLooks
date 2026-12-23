@@ -67,7 +67,23 @@ async function render() {
   $('exact').hidden = !(data.render_mode === 'economy' && !p.exact && v.s);
   try { await Promise.all([...p.mix.map(m => viewer.load(m[0])), viewer.load(p.exact), viewer.load(data.images.source)]); } catch (e) { return toast(e.message); }
   if (mine !== drawing) return; // 已有更新的位置
-  viewer.compare = data.images.source; badge(p.label); viewer.show(p.mix, p.exact); placeDivider();
+  viewer.compare = data.images.source; badge(p.label); viewer.show(p.mix, p.exact, p.sep); placeDivider(); tintPad(r).catch(() => {});
+}
+// 方盤底色：往右會偏向這個濾鏡實際造成的顏色
+const tints = {};
+async function average(key) {
+  const img = new Image(); img.src = '/img/' + key; await img.decode();
+  const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 16, 16);
+  const d = x.getImageData(0, 0, 16, 16).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) s[i % 4] += d[i] / 256; return s;
+}
+async function tintPad(r) {
+  const base = data.images.base, n = r && Object.entries(data.nodes[r.recipe_id] || {}).filter(([k, v]) => v.img && +k.split(',')[0] >= .5).sort(([a], [b]) => Math.abs(a.split(',')[0] - 1) - Math.abs(b.split(',')[0] - 1))[0]; if (!n) { $('pad').style.removeProperty('--hue'); return; }
+  const key = r.recipe_id + base;
+  if (!tints[key]) {
+    const [p, g] = await Promise.all([average(base), average(n[1].img)]), d = g.map((v, i) => v - p[i]), m = (d[0] + d[1] + d[2]) / 3, c = d.map(v => v - m), top = Math.max(...c.map(Math.abs), 1);
+    tints[key] = `rgb(${c.map(v => Math.round(105 + v * Math.min(6, 30 / top))).join(' ')})`;
+  }
+  if (look === r.recipe_id) $('pad').style.setProperty('--hue', tints[key]);
 }
 function badge(t) { $('badge').textContent = t; }
 
@@ -122,7 +138,7 @@ function card(l, r) { // l 是濾鏡庫的資料（新設計還沒有），r 是
   }
   const info = l || r, use = guard(async () => { const x = await api(`sessions/${sid}/use-look`, { look_id: id }); await refresh(); choose(x.recipe_id); });
   const kids = [el('button', { title: `${info.effect}\n適合：${info.fits || '未註明'}\n避免：${info.avoid || '未註明'}`, onclick: () => r ? choose(r.recipe_id) : use() }, pic,
-    el('span', { className: 'name' }, name, el('em', { textContent: STATUS[status] || '' })))];
+    el('span', { className: 'name' }, el('span', { className: 'label', textContent: name }), el('em', { textContent: STATUS[status] || '' })))];
   if (id) kids.push(el('button', { className: 'star', textContent: fav ? '★' : '☆', title: fav ? '取消收藏' : '收藏', ariaLabel: `${fav ? '取消收藏' : '收藏'} ${name}`,
     onclick: guard(async () => { data.favorites = (await api(`looks/${id}/favorite`, { on: !fav })).favorites; drawCards(); }) }));
   if (tab === 'all' && status === 'saved') kids.push(el('button', { className: 'out', textContent: '移出', ariaLabel: `把 ${name} 移出濾鏡庫`,
@@ -138,7 +154,7 @@ function drawCards() {
   if (tab === 'ai' || tab === 'ref') {
     const kind = tab === 'ai' ? 'ai' : 'reference';
     cards = data.recipes.filter(r => r.kind === kind && r.source === source).sort((a, b) => (a.rank || 99) - (b.rank || 99)).map(r => card(lib[r.look_id], r));
-    empty = tab === 'ai' ? `${label} 還沒有為這張照片設計濾鏡。按右邊的「開始推薦」。` : data.images.reference ? '按右邊的「照參考圖調色」開始。' : '';
+    empty = tab === 'ai' ? `想要專門為這張設計的濾鏡，按右邊的「請 AI 設計」（${label}，約半分鐘）。` : data.images.reference ? '按右邊的「照參考圖調色」開始。' : '';
   } else { // 同一個濾鏡在這張照片上可能有好幾個版本，優先顯示沒有客製的
     const by = {}; for (const r of [...data.recipes].sort((a, b) => !!b.source - !!a.source)) by[r.look_id] = r;
     const ids = tab === 'fav' ? data.favorites.filter(i => lib[i]) : data.library.map(l => l.look_id).sort((a, b) => rank[lib[a].status] - rank[lib[b].status]);
@@ -147,9 +163,16 @@ function drawCards() {
   if (data.recommend && data.recommend.state === 'running' && tab !== 'all' && tab !== 'fav') empty = 'AI 正在設計，完成後會出現在這裡。';
   const box = $('cards'), scroll = box.scrollLeft;
   if (tab === 'ref') cards.unshift(el('div', { className: 'refbox' }, ...(data.images.reference ? [el('img', { src: '/img/' + data.images.reference, alt: '參考圖' })] : []),
-    el('div', {}, el('p', { textContent: data.images.reference ? 'AI 會學它的顏色和明暗。' : '選一張喜歡的圖（JPG、PNG、WebP），AI 會照它的顏色和明暗調這張照片。' }),
-      el('button', { textContent: data.images.reference ? '換一張參考圖' : '選參考圖', onclick: () => $('file').click() }))));
-  box.replaceChildren(...cards, ...(empty && cards.length === (tab === 'ref' ? 1 : 0) ? [el('p', { className: 'empty', textContent: empty })] : []));
+    el('div', {}, el('p', { textContent: data.images.reference ? 'AI 會學它的顏色和明暗。' : '選一張你喜歡的圖，AI 會把這張照片調成類似的顏色和明暗。可用 JPG、PNG、WebP。' }),
+      el('button', { textContent: data.images.reference ? '換一張參考圖' : '選一張喜歡的圖', onclick: () => $('file').click() }))));
+  const none = empty && cards.length === (tab === 'ref' ? 1 : 0) ? [el('p', { className: 'empty', textContent: empty })] : [];
+  if (tab === 'ai') { // 秒推薦放前面，AI 設計放後面
+    const quick = data.recipes.filter(r => r.kind === 'quick').sort((a, b) => a.order - b.order).map(r => card(lib[r.look_id], r));
+    const group = (name, note, ...more) => el('div', { className: 'group-name' }, el('b', { textContent: name }), el('span', { textContent: note }), ...more);
+    const again = el('button', { textContent: '重新挑', title: '濾鏡庫有新濾鏡時可以再挑一次', onclick: guard(async () => { await api(`sessions/${sid}/quick`, {}); await refresh(); }) });
+    cards = [group('秒推薦', '從濾鏡庫挑，不用 AI', ...(quick.length ? [again] : [])), ...quick, group('AI 設計', '專為這張照片'), ...cards];
+  }
+  box.replaceChildren(...cards, ...none);
   box.scrollLeft = scroll;
   drawAdvisor();
 }
@@ -158,7 +181,7 @@ function drawAdvisor() {
   $('advisor').hidden = tab !== 'ai' && !ref;
   const have = data.recipes.some(r => r.source === source && r.kind === (ref ? 'reference' : 'ai'));
   $('recommend').disabled = busy || data.state !== 'ready' || !data.images.base || !a || (ref && !data.images.reference);
-  $('recommend').textContent = busy ? '處理中…' : ref ? (have ? '重新照參考圖調' : '照參考圖調色') : have ? '重新推薦' : '開始推薦';
+  $('recommend').textContent = busy ? '處理中…' : ref ? (have ? '重新照參考圖調' : '照參考圖調色') : have ? '重新設計' : '請 AI 設計';
   $('advice').className = j && j.state === 'failed' ? 'bad' : '';
   $('advice').textContent = busy ? (j.stage || `${name(j.source)} 正在看照片，約需一兩分鐘，可以先繼續操作`) : j && j.message ? `${name(j.source)}：${j.message}` : a && !a.ready ? a.message : '';
 }
@@ -183,7 +206,7 @@ const refresh = async () => {
       const d = await api('sessions/' + sid); if (d.session_id !== sid) return;
       const j = d.recommend || {}, fresh = shown !== null && j.recipe_id && j.recipe_id !== shown; shown = j.recipe_id || ''; data = d;
       if (pending && d.request && d.request.request_id === pending) pending = null;
-      if (!recipe()) look = (d.recipes.find(r => r.primary) || d.recipes[0] || {}).recipe_id || null;
+      if (!recipe()) look = (d.recipes.find(r => r.primary) || d.recipes.find(r => r.order === 0) || d.recipes[0] || {}).recipe_id || null;
       if (fresh && recipe(j.recipe_id)) { drawPanel(); choose(j.recipe_id); drawPanel(); continue; } // AI 剛做好的，直接顯示
       drawPanel(); drawCards(); render();
     } while (again);
