@@ -1,0 +1,57 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "dusk-blue",
+ "version": 1,
+ "name": "暮色藍調",
+ "status": "trial",
+ "source": "PhotoLooks 內建",
+ "effect": "藍灰高光，綠色壓低",
+ "fits": "黃昏、陰天、入夜前",
+ "avoid": "正午晴天、暖陽主題",
+ "known_failure": "臉變藍",
+ "mired": -20,
+ "deltas": {
+  "Tint": 2,
+  "Contrast2012": 4,
+  "Highlights2012": -25,
+  "Shadows2012": 6,
+  "Whites2012": -10,
+  "Blacks2012": -6,
+  "Vibrance": -4,
+  "Saturation": -10,
+  "HueAdjustmentGreen": 10,
+  "SaturationAdjustmentGreen": -40,
+  "LuminanceAdjustmentGreen": -8,
+  "SaturationAdjustmentYellow": -25,
+  "SaturationAdjustmentOrange": -4,
+  "LuminanceAdjustmentOrange": 2,
+  "HueAdjustmentBlue": -4,
+  "SaturationAdjustmentBlue": -4,
+  "LuminanceAdjustmentBlue": 2,
+  "GrainAmount": 6
+ },
+ "direct": {
+  "SplitToningShadowHue": 222,
+  "SplitToningShadowSaturation": 16,
+  "SplitToningHighlightHue": 215,
+  "SplitToningHighlightSaturation": 8,
+  "ToneCurvePV2012": [
+   0,
+   8,
+   64,
+   62,
+   128,
+   126,
+   192,
+   190,
+   255,
+   246
+  ]
+ },
+ "suggested": {
+  "x": 95,
+  "y": 80,
+  "s": 90
+ }
+}

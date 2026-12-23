@@ -1,0 +1,8 @@
+#!/bin/sh
+root="$(git rev-parse --show-toplevel)"
+py="$root/.venv/Scripts/python.exe"
+if [ ! -x "$py" ]; then
+  echo "提交中止：找不到 .venv，請先執行 uv sync"
+  exit 1
+fi
+exec "$py" "$root/tools/check_commit.py"

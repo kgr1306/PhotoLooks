@@ -1,0 +1,61 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "maple-film",
+ "version": 1,
+ "name": "紅葉底片",
+ "status": "confirmed",
+ "source": "PhotoLooks 內建",
+ "effect": "紅色保留，其他顏色收淡",
+ "fits": "紅葉、古城、老聚落",
+ "avoid": "沒有紅葉的雪景",
+ "known_failure": "光感被壓掉",
+ "mired": 0,
+ "deltas": {
+  "Contrast2012": 16,
+  "Highlights2012": -10,
+  "Shadows2012": 8,
+  "Whites2012": 15,
+  "Blacks2012": -10,
+  "Texture": 12,
+  "Saturation": -10,
+  "HueAdjustmentGreen": -25,
+  "HueAdjustmentAqua": -5,
+  "HueAdjustmentBlue": -20,
+  "SaturationAdjustmentRed": 4,
+  "SaturationAdjustmentOrange": -4,
+  "SaturationAdjustmentYellow": -22,
+  "SaturationAdjustmentGreen": -30,
+  "SaturationAdjustmentAqua": -25,
+  "SaturationAdjustmentBlue": -25,
+  "LuminanceAdjustmentRed": 4,
+  "LuminanceAdjustmentOrange": 4,
+  "LuminanceAdjustmentGreen": -6,
+  "PostCropVignetteAmount": -6
+ },
+ "direct": {
+  "SplitToningHighlightHue": 42,
+  "SplitToningHighlightSaturation": 8,
+  "SplitToningShadowHue": 195,
+  "SplitToningShadowSaturation": 12,
+  "PostCropVignetteMidpoint": 50,
+  "PostCropVignetteFeather": 70,
+  "ToneCurvePV2012": [
+   0,
+   12,
+   64,
+   62,
+   128,
+   130,
+   192,
+   202,
+   255,
+   252
+  ]
+ },
+ "suggested": {
+  "x": 100,
+  "y": 100,
+  "s": 100
+ }
+}

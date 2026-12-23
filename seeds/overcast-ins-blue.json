@@ -1,0 +1,57 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "overcast-ins-blue",
+ "version": 1,
+ "name": "陰天海邊藍",
+ "status": "confirmed",
+ "source": "PhotoLooks 內建",
+ "effect": "明亮偏藍、顏色淡",
+ "fits": "陰天海岸",
+ "avoid": "傍晚藍調、晴天",
+ "known_failure": "遠山和積雪被洗白",
+ "mired": 0,
+ "deltas": {
+  "Contrast2012": 30,
+  "Highlights2012": -45,
+  "Shadows2012": 30,
+  "Blacks2012": -20,
+  "Texture": 8,
+  "Clarity2012": 6,
+  "Dehaze": 8,
+  "Saturation": -15,
+  "HueAdjustmentGreen": 40,
+  "HueAdjustmentAqua": 10,
+  "HueAdjustmentBlue": -10,
+  "SaturationAdjustmentRed": 5,
+  "SaturationAdjustmentYellow": -30,
+  "SaturationAdjustmentGreen": -35,
+  "LuminanceAdjustmentOrange": 8,
+  "LuminanceAdjustmentAqua": 5,
+  "LuminanceAdjustmentBlue": 8
+ },
+ "direct": {
+  "SplitToningHighlightHue": 205,
+  "SplitToningHighlightSaturation": 10,
+  "SplitToningShadowHue": 215,
+  "SplitToningShadowSaturation": 20,
+  "SplitToningBalance": -20,
+  "ToneCurvePV2012": [
+   0,
+   12,
+   64,
+   66,
+   128,
+   142,
+   192,
+   214,
+   255,
+   252
+  ]
+ },
+ "suggested": {
+  "x": 100,
+  "y": 100,
+  "s": 100
+ }
+}

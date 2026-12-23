@@ -1,0 +1,56 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "starry-steel",
+ "version": 1,
+ "name": "星空鋼藍",
+ "status": "confirmed",
+ "source": "PhotoLooks 內建",
+ "effect": "天空低彩度鋼藍，地景提亮",
+ "fits": "星空、山莊燈火",
+ "avoid": "白天",
+ "known_failure": "地景起霧",
+ "mired": 0,
+ "deltas": {
+  "Contrast2012": 8,
+  "Highlights2012": -40,
+  "Shadows2012": 60,
+  "Whites2012": 10,
+  "Blacks2012": 15,
+  "Clarity2012": 15,
+  "Texture": 10,
+  "Dehaze": 12,
+  "Vibrance": 5,
+  "Saturation": -15,
+  "HueAdjustmentAqua": -15,
+  "SaturationAdjustmentOrange": 5,
+  "SaturationAdjustmentBlue": -10,
+  "LuminanceAdjustmentOrange": -10,
+  "ParametricDarks": 15,
+  "ParametricShadows": 10
+ },
+ "direct": {
+  "SplitToningShadowHue": 215,
+  "SplitToningShadowSaturation": 15,
+  "SplitToningHighlightHue": 40,
+  "SplitToningHighlightSaturation": 12,
+  "SplitToningBalance": 10,
+  "ToneCurvePV2012": [
+   0,
+   18,
+   64,
+   70,
+   128,
+   132,
+   192,
+   196,
+   255,
+   248
+  ]
+ },
+ "suggested": {
+  "x": 100,
+  "y": 100,
+  "s": 100
+ }
+}

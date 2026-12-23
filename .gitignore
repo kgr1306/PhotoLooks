@@ -1,0 +1,29 @@
+# 照片與編目
+*.arw
+*.ARW
+*.dng
+*.DNG
+*.cr3
+*.nef
+*.raf
+*.xmp
+*.lrcat*
+*.lrdata/
+# 執行期資料
+/sessions/
+/cache/
+/data/
+/logs/
+/looks/
+/references/
+/backup/
+# 本機設定與憑證
+/config.json
+.env*
+*.pem
+*.key
+# 工具
+.venv/
+__pycache__/
+.pytest_cache/
+/taste.md

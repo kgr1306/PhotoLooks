@@ -1,0 +1,29 @@
+{
+  "catalogs": ["Pictures/PhotoLooksTest/PhotoLooksTest.lrcat"],
+  "providers": {
+    "claude": { "model": "claude-opus-5-6" },
+    "codex": null,
+    "cloud": {
+      "type": "openai",
+      "label": "我的雲端 AI",
+      "vendor": "服務商名稱",
+      "base_url": "https://api.example.com/v1",
+      "model": "填服務商提供、看得懂圖片的模型名稱",
+      "api_key_env": "MY_AI_KEY"
+    },
+    "local": {
+      "type": "openai",
+      "label": "本機模型",
+      "vendor": "這台電腦",
+      "base_url": "http://localhost:11434/v1",
+      "model": "填你下載的、看得懂圖片的模型名稱",
+      "json_mode": "schema"
+    },
+    "mine": {
+      "type": "command",
+      "label": "我的程式",
+      "vendor": "自訂",
+      "command": ["python", "C:/path/to/my_ai.py"]
+    }
+  }
+}

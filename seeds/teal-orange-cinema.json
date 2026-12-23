@@ -1,0 +1,60 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "teal-orange-cinema",
+ "version": 1,
+ "name": "冷青橘電影",
+ "status": "trial",
+ "source": "PhotoLooks 內建",
+ "effect": "陰影偏青、受光處偏橘，黑位扎實",
+ "fits": "街道、鐵道、側光人像",
+ "avoid": "大面積膚色逆光、濃霧",
+ "known_failure": "膚色過橘、綠色髒",
+ "mired": -6,
+ "deltas": {
+  "Contrast2012": 18,
+  "Highlights2012": -25,
+  "Shadows2012": -6,
+  "Whites2012": 4,
+  "Blacks2012": -18,
+  "Texture": 6,
+  "Clarity2012": 4,
+  "Dehaze": 4,
+  "Saturation": -8,
+  "HueAdjustmentGreen": -35,
+  "SaturationAdjustmentGreen": -38,
+  "LuminanceAdjustmentGreen": -10,
+  "HueAdjustmentYellow": -12,
+  "SaturationAdjustmentYellow": -18,
+  "SaturationAdjustmentOrange": 4,
+  "LuminanceAdjustmentOrange": 4,
+  "HueAdjustmentBlue": -18,
+  "SaturationAdjustmentBlue": -18,
+  "LuminanceAdjustmentBlue": -6,
+  "GrainAmount": 8,
+  "PostCropVignetteAmount": -4
+ },
+ "direct": {
+  "SplitToningShadowHue": 192,
+  "SplitToningShadowSaturation": 16,
+  "SplitToningHighlightHue": 38,
+  "SplitToningHighlightSaturation": 12,
+  "ToneCurvePV2012": [
+   0,
+   4,
+   64,
+   58,
+   128,
+   128,
+   192,
+   200,
+   255,
+   253
+  ]
+ },
+ "suggested": {
+  "x": 90,
+  "y": 85,
+  "s": 90
+ }
+}

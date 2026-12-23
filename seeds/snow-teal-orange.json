@@ -1,0 +1,60 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "snow-teal-orange",
+ "version": 1,
+ "name": "雪地冷青橘",
+ "status": "trial",
+ "source": "PhotoLooks 內建",
+ "effect": "冷青環境襯小面積暖橘，雪帶灰藍",
+ "fits": "雪地、陰天、冷光中的小面積暖色",
+ "avoid": "晴天綠地、大面積暖光",
+ "known_failure": "雪過藍、臉變藍",
+ "mired": -25,
+ "deltas": {
+  "Tint": -3,
+  "Contrast2012": 18,
+  "Highlights2012": -45,
+  "Shadows2012": -15,
+  "Whites2012": -20,
+  "Blacks2012": -28,
+  "Texture": -4,
+  "Clarity2012": -4,
+  "Vibrance": -10,
+  "Saturation": -14,
+  "HueAdjustmentGreen": -30,
+  "SaturationAdjustmentGreen": -42,
+  "LuminanceAdjustmentGreen": -12,
+  "HueAdjustmentYellow": -10,
+  "SaturationAdjustmentYellow": -24,
+  "SaturationAdjustmentOrange": 4,
+  "LuminanceAdjustmentOrange": 4,
+  "HueAdjustmentBlue": -14,
+  "SaturationAdjustmentBlue": -18,
+  "LuminanceAdjustmentBlue": -4,
+  "GrainAmount": 6
+ },
+ "direct": {
+  "SplitToningShadowHue": 200,
+  "SplitToningShadowSaturation": 15,
+  "SplitToningHighlightHue": 205,
+  "SplitToningHighlightSaturation": 8,
+  "ToneCurvePV2012": [
+   0,
+   2,
+   64,
+   56,
+   128,
+   126,
+   192,
+   194,
+   255,
+   244
+  ]
+ },
+ "suggested": {
+  "x": 95,
+  "y": 90,
+  "s": 90
+ }
+}

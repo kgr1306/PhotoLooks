@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotoLooks</title>
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<header>
+  <button id="photo" class="photo" aria-haspopup="true" aria-expanded="false"><span id="filename">載入中…</span><span aria-hidden="true">▾</span></button>
+  <div id="photos" class="popover" hidden></div>
+  <div class="group">
+    <button id="undo" title="復原（Ctrl+Z）" disabled>復原</button>
+    <button id="redo" title="重做（Ctrl+Y）" disabled>重做</button>
+  </div>
+  <div class="group">
+    <button id="split" aria-pressed="false" title="左邊原圖、右邊目前結果">分割比較</button>
+    <button id="zoom" aria-pressed="false" title="放大到 100%，可拖曳查看">放大</button>
+  </div>
+  <label class="mode">預覽
+    <select id="mode">
+      <option value="economy">省時</option><option value="balanced">平衡</option><option value="full">完整</option>
+    </select>
+    <span id="progress"></span>
+  </label>
+  <div id="light" class="light"><i></i><span></span></div>
+  <button id="quit" title="停止 PhotoLooks 服務">關閉</button>
+</header>
+
+<main>
+  <section id="stage" aria-label="照片預覽">
+    <canvas id="view"></canvas>
+    <div id="divider" hidden><span></span></div>
+    <div id="badge" class="badge"></div>
+    <div id="hold" class="badge hold" hidden>原圖</div>
+    <aside id="float">
+      <div class="bar"><button data-ref="source" aria-pressed="true">原圖</button><button data-ref="base" aria-pressed="false">Base</button><button id="refbtn" data-ref="reference" aria-pressed="false" hidden>參考圖</button>
+        <button id="fold" title="收合" aria-label="收合">–</button></div>
+      <img id="refimg" alt="對照圖" draggable="false"><i id="grip" aria-hidden="true"></i>
+    </aside>
+  </section>
+
+  <section id="panel" aria-label="調整">
+    <div class="look"><h1 id="lookname">—</h1><p id="reason"></p><ul id="why"></ul><p id="limits" class="note"></p><p id="warn" class="warn"></p><button id="save" hidden>存進濾鏡庫</button></div>
+    <div class="padrow">
+      <span class="axis y">色調 <b id="yv">0</b></span>
+      <div id="pad" role="slider" tabindex="0" aria-label="色彩與色調，方向鍵移動" aria-valuetext=""><i id="sug" title="建議位置"></i><i id="dot"></i></div>
+      <span class="axis x">色彩 <b id="xv">0</b></span>
+    </div>
+    <div class="strength">
+      <label for="s">濃度 <b id="sv">100</b>%</label><button id="auto">自動</button>
+      <input id="s" type="range" min="0" max="150" step="1" value="100">
+      <div class="presets"><button data-s="50">50</button><button data-s="75">75</button><button data-s="100">100</button><button data-s="125">125</button></div>
+    </div>
+    <div class="apply">
+      <button id="exact" hidden>看 Lightroom 實際畫面</button>
+      <button id="apply" class="primary">套用到 Lightroom</button>
+      <div id="result" role="status"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <nav role="tablist">
+    <button role="tab" data-tab="ai" aria-selected="true">AI 推薦</button>
+    <button role="tab" data-tab="all" aria-selected="false">濾鏡庫</button>
+    <button role="tab" data-tab="fav" aria-selected="false">我的收藏</button>
+    <button role="tab" data-tab="ref" aria-selected="false">參考圖</button>
+    <div id="advisor"><span id="advice" role="status"></span><label>推薦者 <select id="source"></select></label><button id="recommend">重新推薦</button></div>
+  </nav>
+  <div id="cards"></div>
+</footer>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="選參考圖">
+<dialog id="ask"><p id="askt"></p><input id="askname" maxlength="20" aria-label="名稱" hidden><div><button id="askno">取消</button><button id="askyes" class="primary">送出</button></div></dialog>
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="/web/main.js"></script>
+</body>
+</html>

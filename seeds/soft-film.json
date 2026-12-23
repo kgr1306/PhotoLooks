@@ -1,0 +1,61 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "soft-film",
+ "version": 1,
+ "name": "柔光底片",
+ "status": "trial",
+ "source": "PhotoLooks 內建",
+ "effect": "褪黑、奶白、低對比，帶一點顆粒",
+ "fits": "日常、人像、樹蔭",
+ "avoid": "需要通透感的遠景",
+ "known_failure": "整張發灰",
+ "mired": 4,
+ "deltas": {
+  "Tint": 2,
+  "Contrast2012": -12,
+  "Highlights2012": -20,
+  "Shadows2012": 18,
+  "Whites2012": -10,
+  "Blacks2012": 14,
+  "Texture": -8,
+  "Clarity2012": -10,
+  "Dehaze": -4,
+  "Vibrance": -5,
+  "Saturation": -14,
+  "HueAdjustmentGreen": -10,
+  "SaturationAdjustmentGreen": -24,
+  "LuminanceAdjustmentGreen": 4,
+  "HueAdjustmentYellow": -4,
+  "SaturationAdjustmentYellow": -14,
+  "SaturationAdjustmentOrange": -6,
+  "LuminanceAdjustmentOrange": 4,
+  "HueAdjustmentBlue": -6,
+  "SaturationAdjustmentBlue": -22,
+  "LuminanceAdjustmentBlue": 4,
+  "GrainAmount": 18
+ },
+ "direct": {
+  "SplitToningShadowHue": 200,
+  "SplitToningShadowSaturation": 6,
+  "SplitToningHighlightHue": 45,
+  "SplitToningHighlightSaturation": 9,
+  "ToneCurvePV2012": [
+   0,
+   18,
+   64,
+   70,
+   128,
+   132,
+   192,
+   194,
+   255,
+   246
+  ]
+ },
+ "suggested": {
+  "x": 95,
+  "y": 90,
+  "s": 90
+ }
+}

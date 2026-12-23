@@ -1,0 +1,43 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "river-morning",
+ "version": 1,
+ "name": "清晨河岸・自然通透",
+ "status": "trial",
+ "source": "PhotoLooks 內建",
+ "effect": "深綠收斂，暗部偏冷、亮部偏暖",
+ "fits": "晨昏、河湖、綠地",
+ "avoid": "夜景、霓虹",
+ "known_failure": "被評為普通",
+ "mired": 0,
+ "deltas": {
+  "Contrast2012": 6,
+  "Highlights2012": -18,
+  "Shadows2012": 12,
+  "Whites2012": 6,
+  "Blacks2012": -6,
+  "Texture": 6,
+  "Dehaze": 3,
+  "Saturation": -6,
+  "HueAdjustmentGreen": -12,
+  "SaturationAdjustmentGreen": -28,
+  "LuminanceAdjustmentGreen": -8,
+  "HueAdjustmentYellow": -6,
+  "SaturationAdjustmentYellow": -12,
+  "LuminanceAdjustmentOrange": 3,
+  "HueAdjustmentBlue": -6,
+  "SaturationAdjustmentBlue": -8
+ },
+ "direct": {
+  "SplitToningShadowHue": 205,
+  "SplitToningShadowSaturation": 8,
+  "SplitToningHighlightHue": 45,
+  "SplitToningHighlightSaturation": 8
+ },
+ "suggested": {
+  "x": 100,
+  "y": 90,
+  "s": 100
+ }
+}

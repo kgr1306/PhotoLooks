@@ -1,0 +1,6 @@
+{
+  "note": "允許寫入的編目，路徑相對於使用者資料夾。只有列出的編目才會被寫入",
+  "catalogs": [
+    "Pictures/PhotoLooksTest/PhotoLooksTest.lrcat"
+  ]
+}

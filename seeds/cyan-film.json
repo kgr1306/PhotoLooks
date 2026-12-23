@@ -1,0 +1,49 @@
+{
+ "schema": "photolooks.look",
+ "schema_version": "1.0",
+ "look_id": "cyan-film",
+ "version": 1,
+ "name": "青調底片",
+ "status": "confirmed",
+ "source": "PhotoLooks 內建",
+ "effect": "天空偏青、綠藍收淡，黑位微抬",
+ "fits": "晴天高山、湖泊、草原",
+ "avoid": "夜景、星空",
+ "known_failure": "去朦朧過重會變硬",
+ "mired": 0,
+ "deltas": {
+  "Contrast2012": 10,
+  "Highlights2012": -35,
+  "Shadows2012": 10,
+  "Whites2012": 15,
+  "Blacks2012": -15,
+  "Dehaze": 16,
+  "HueAdjustmentBlue": -28,
+  "HueAdjustmentGreen": -15,
+  "SaturationAdjustmentBlue": -30,
+  "SaturationAdjustmentAqua": -30,
+  "SaturationAdjustmentGreen": -30,
+  "SaturationAdjustmentYellow": -15,
+  "LuminanceAdjustmentBlue": -8,
+  "LuminanceAdjustmentAqua": -8
+ },
+ "direct": {
+  "ToneCurvePV2012": [
+   0,
+   14,
+   64,
+   58,
+   128,
+   128,
+   192,
+   198,
+   255,
+   245
+  ]
+ },
+ "suggested": {
+  "x": 100,
+  "y": 100,
+  "s": 100
+ }
+}
